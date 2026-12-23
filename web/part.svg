@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 210" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="plate" x2=".85" y2=".6">
+      <stop stop-color="#5aa4aa"/><stop offset="1" stop-color="#3c858c"/>
+    </linearGradient>
+    <linearGradient id="face" x2=".4" y2="1">
+      <stop stop-color="#63bab9"/><stop offset="1" stop-color="#246572"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".8" y2=".3">
+      <stop stop-color="#286472"/><stop offset=".48" stop-color="#60abaf"/><stop offset="1" stop-color="#89d5ce"/>
+    </linearGradient>
+    <g id="hole">
+      <circle r="8" fill="#133d4a"/>
+      <path d="M-7.5 2Q0-6 7.5 2" stroke="#4a8990" stroke-width=".9"/>
+    </g>
+  </defs>
+  <g stroke="#7dd9d6" stroke-width=".8" opacity=".58">
+    <path d="m14 145 177-102M16 118l127 73m-58-3 183-105M146 43l120 69" stroke-dasharray="7 4 1 4"/>
+    <path d="m112 176v25m130-99v28m-130 65 130-75m-134 74 8 2m122-77 8 2"/>
+    <path d="M79 138V28m0 9h43M72 129h30m-26-89 6-6m-6 98 6-6"/>
+  </g>
+  <g stroke="#b8f3e9" stroke-width="1.1">
+    <path d="M40 130v15q0 3 4 5l63 36q5 3 10 0l121-70q4-2 4-5V98" fill="#174854"/>
+    <path d="M112 170v17m-72-55 72 41 130-75" stroke="#65b9ba"/>
+    <g transform="matrix(.866 -.5 .866 .5 39 131)">
+      <rect width="150" height="84" rx="6" fill="url(#plate)"/>
+      <rect x="2" y="2" width="146" height="80" rx="5" stroke-width=".6"/>
+      <use href="#hole" x="18" y="20"/><use href="#hole" x="18" y="64"/>
+      <use href="#hole" x="132" y="20"/><use href="#hole" x="132" y="64"/>
+      <path d="M4 20h28m-14-14v28M4 64h28M18 50v28m100-58h28M132 6v28m-14 30h28m-14-14v28"
+            stroke-width=".6" stroke-dasharray="6 3 1 3"/>
+    </g>
+    <g transform="matrix(.866 -.5 0 -1 91 161)">
+      <path fill="url(#rim)" d="M37 0 11 26V69a38 38 0 0 0 64.87 26.87l26-26Z"/>
+      <path fill="#143d4a" d="M37 0v43a38 38 0 0 0 76 0V0Z"/>
+      <path stroke="#64abae" d="M56 55 82 29m-35 0V46a24 24 0 0 0 46 8"/>
+      <path fill="url(#face)" fill-rule="evenodd" d="M37 0v43a38 38 0 0 0 76 0V0ZM54 43a21 21 0 1 0 42 0 21 21 0 1 0-42 0"/>
+      <circle cx="75" cy="43" r="24" stroke-width=".75"/>
+      <path d="M40 2v41a35 35 0 0 0 70 0V2Z" stroke-width=".6"/>
+      <path d="M11 26h26v16L11 68" stroke-width=".7" opacity=".55"/>
+      <path d="M75-18v122M17 43h116" stroke-dasharray="11 4 2 4" stroke-width=".9"/>
+    </g>
+  </g>
+  <g stroke="#a4eee2" stroke-width="1.1">
+    <path d="m168 65 36-38h40m-178 77-18-23H20"/>
+    <circle cx="168" cy="65" r="2" fill="#a4eee2"/><circle cx="66" cy="104" r="2" fill="#a4eee2"/>
+  </g>
+</svg>

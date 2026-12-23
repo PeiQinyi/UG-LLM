@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教学视频登记 · UG-LLM</title>
+  <link rel="stylesheet" href="/registry.css">
+  <script defer src="/registry.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="/part.svg" alt="">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="26" height="26" aria-hidden="true">
+          <path stroke="#68e2d0" d="m3 10 15-8 15 8-15 8z M3 10v15l15 9V18"/>
+          <path stroke="#eefbff" d="M33 10v15l-15 9m7-4V17l8-4M3 18l9 5v7"/>
+          <path stroke="#68e2d0" d="m11 6 14 8"/>
+        </svg>
+        UG-LLM
+        <a id="libraryLink" href="/library" hidden>视频资源库 ↗</a>
+      </div>
+      <h1>教学视频登记</h1>
+      <a href="#results" class="mobile">查看查重结果 ↓</a>
+    </header>
+    <div class="content">
+      <form id="entry" novalidate>
+        <div class="modes" role="group" aria-label="提交方式">
+          <button type="button" id="linkMode" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4m-6 1-2 2a4 4 0 0 0 6 6l3-3m1-3 3-3a4 4 0 0 0-6-6l-3 3"/></svg>视频链接
+          </button>
+          <button type="button" id="fileMode" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>上传视频
+          </button>
+        </div>
+        <div id="linkField" class="field">
+          <label for="url">视频链接</label>
+          <input id="url" name="url" type="text" inputmode="url" spellcheck="false" autocapitalize="none"
+                 placeholder="粘贴视频链接" maxlength="4096">
+        </div>
+        <div id="fileField" class="field" hidden>
+          <div id="target" hidden><span id="source"></span><button type="button" id="cancel">取消补查</button></div>
+          <input type="file" id="file" accept=".mp4,.mov,.m4v,.mkv,.webm,.avi,.flv" class="visually-hidden">
+          <label class="picker" for="file">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></svg>
+            <strong id="filename">选择视频文件</strong>
+            <span id="filesize">MP4、MOV、MKV 等，最大 2 GB</span>
+          </label>
+          <progress id="progress" value="0" max="100" aria-label="上传进度" hidden></progress>
+        </div>
+        <div id="nameField" class="field">
+          <label for="name">姓名 <span>选填</span></label>
+          <input id="name" name="name" autocomplete="off" maxlength="40">
+        </div>
+        <button id="submit" type="submit"><span>查重并提交</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </button>
+        <div id="notice" role="status" aria-live="polite"></div>
+      </form>
+      <section id="results" aria-labelledby="heading">
+        <div class="bar">
+          <h2 id="heading">查重结果 <span id="total"></span></h2>
+          <a id="reviewLink" href="/review" hidden>待人工审核</a>
+          <button type="button" id="refresh">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></svg>刷新
+          </button>
+        </div>
+        <p id="state" role="status">正在读取记录…</p>
+        <ol id="history" aria-live="polite"></ol>
+        <div id="pages" hidden>
+          <button type="button" id="previous">上一页</button>
+          <span id="position"></span>
+          <button type="button" id="next">下一页</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

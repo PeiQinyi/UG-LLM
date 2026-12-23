@@ -257,6 +257,20 @@ class Journal(unittest.TestCase):
         self.assertNotIn("ugvideo/.env", command)
         self.assertNotIn("config", command)
 
+    def test_review_scripts_have_executable_content_types(self):
+        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+            thread = threading.Thread(target=server.serve_forever, args=(.02,), daemon=True)
+            thread.start()
+            try:
+                for name in ("app.js", "template.js", "speech.js"):
+                    with self.subTest(name=name), urlopen(f"http://127.0.0.1:{server.server_port}/{name}") as r:
+                        self.assertEqual(r.headers.get_content_type(), "text/javascript")
+                        self.assertEqual(r.headers["X-Content-Type-Options"], "nosniff")
+                        self.assertTrue(r.read())
+            finally:
+                server.shutdown()
+                thread.join()
+
     def test_http_and_cli_share_history(self):
         with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)

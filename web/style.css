@@ -849,6 +849,17 @@ b {
   padding: 28px 30px;
   margin: auto;
 }
+.clipTitle{font-weight:600;color:var(--sea);text-align:left}
+.clipCode{display:block;color:var(--dim);margin-top:4px}
+.clipActions,.clipTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.clipView{display:flex;flex-direction:column;background:#0d212a}
+.clipView video,.clipView img{display:block;max-height:72vh;width:100%;object-fit:contain}
+.clipView #rawFrame{display:block;cursor:zoom-in}
+.clipTools{padding:10px 15px;order:2;background:#fff}
+#dialogContent .clipTools button{margin:0}
+#frameRange{flex:1;min-width:120px;accent-color:var(--teal)}
+#frameNow{font:13px var(--mono)}
+#jobs>.facts{flex-wrap:wrap;gap:10px;color:var(--mid)}
 .jobhead {
   justify-content: space-between;
   gap: 18px;

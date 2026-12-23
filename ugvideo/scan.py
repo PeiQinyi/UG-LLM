@@ -140,7 +140,7 @@ def samples(container, stream, hz):
         yield max(t, 0), frame, cv2.resize(y, (960, 540), interpolation=cv2.INTER_AREA)
 
 
-def scan(video, out, cfg):
+def scan(video, out, cfg, progress=None):
     cv2.setNumThreads(1)
     (out / "frames").mkdir(exist_ok=True, parents=True)
     rows = []
@@ -156,6 +156,8 @@ def scan(video, out, cfg):
             "hz": cfg["hz"],
         }
         for row, frame in selected(samples(c, s, cfg["hz"]), cfg):
+            if progress is not None:
+                progress(row["t"],meta["duration"])
             row["id"] = f"F{len(rows):05}"
             row["image"] = "frames/" + row["id"] + ".jpg"
             im = frame.to_ndarray(format="bgr24")

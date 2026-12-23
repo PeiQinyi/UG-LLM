@@ -1,6 +1,10 @@
 """Explicit input allowlist, SSH batch execution and publication of checked local snapshots."""
 
-import fcntl
+import sys
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 import json
 import os
 from pathlib import Path
@@ -8,11 +12,11 @@ import re
 import shlex
 from importlib.util import find_spec
 import subprocess
-import sys
 import tempfile
 import time
 from .io import digest, load, records
 from .review import valid, source, folder, Conflict
+from . import library
 
 LOGS = Path("logs")
 STATE = LOGS / "job.json"
@@ -112,7 +116,7 @@ def status():
     if not STATE.exists():
         return {}
     job = load(STATE)
-    if job.get("running"):
+    if job.get("running") and sys.platform != "win32":
         try:
             os.kill(job["pid"], 0)
         except ProcessLookupError:
@@ -236,6 +240,10 @@ def publish(name, remote, run, full=False):
 
 def execute(files, force=False, full=False):
     names = [identity(f) for f in files]
+    managed = library.access()
+    for name in names:
+        if name in managed and (not managed[name] or digest(source(name)) != managed[name][0]):
+            raise Conflict("资源库视频已变化，请核对后再提取")
     if not names or len(names) != len(set(names)):
         raise ValueError("需要一个或多个不同的视频 ID")
     cfg = remote_settings()
@@ -244,7 +252,14 @@ def execute(files, force=False, full=False):
     LOGS.mkdir(exist_ok=True)
     with (LOGS / "run.lock").open("a") as lock, (LOGS / "run.log").open("a", buffering=1) as log:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if sys.platform == "win32":
+                lock.seek(0)
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                except OSError as exc:
+                    raise Conflict("已有批次在运行") from exc
+            else:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Conflict("已有批次在运行")
         start = time.time()
@@ -275,12 +290,12 @@ def execute(files, force=False, full=False):
                     "-rtR",
                     "-e",
                     shlex.join(SSH),
-                    *map(str, sorted(Path("ugvideo").glob("*.py"))),
+                    *(p.as_posix() for p in sorted(Path("ugvideo").glob("*.py"))),
                     *WORKER_CONFIGS,
                     remote + "/",
                 ]
             )
-            paths = [str(source(n)) for n in names]
+            paths = [source(n).as_posix() for n in names]
             run(["rsync", "-rt", "--checksum", "-e", shlex.join(SSH), *paths, remote + "/inputs/"])
             update("远端提取与复读")
             command = [

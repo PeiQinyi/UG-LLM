@@ -1,7 +1,6 @@
 """Small loopback-only review app. Media seeking uses HTTP byte ranges."""
 
 import json
-import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
@@ -9,8 +8,12 @@ import subprocess
 import sys
 import threading
 from urllib.parse import parse_qs, urlsplit
-from . import review, worker, template
+from . import review, worker, template, local_frames
+from .io import records
 
+# Windows file associations may report JavaScript as text/plain, which
+# browsers correctly refuse to execute with X-Content-Type-Options: nosniff.
+WEB_TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}
 
 guard = threading.Lock()
 running = None
@@ -114,18 +117,25 @@ class Handler(BaseHTTPRequestHandler):
             "/speech.js",
             "/speech.css",
         ):
-            file = Path("web") / ("index.html" if path == "/" else path[1:])
-            return self.respond(file.read_bytes(), mimetypes.guess_type(file.name)[0] + "; charset=utf-8")
+            file = Path(__file__).resolve().parents[1] / "web" / ("index.html" if path == "/" else path[1:])
+            return self.respond(file.read_bytes(), WEB_TYPES[file.suffix] + "; charset=utf-8")
         if path == "/api/videos":
-            return self.respond({"videos": review.catalog(), "job": worker.status()})
+            job = local_frames.status() if getattr(self.server,"test_library",False) else worker.status()
+            return self.respond({"videos": review.catalog(), "job": job})
         if path == "/api/job":
-            return self.respond(worker.status())
+            return self.respond(local_frames.status() if getattr(self.server,"test_library",False) else worker.status())
         if path == "/api/health":
             return self.respond({"app": "ug-video-review"})
         if path == "/api/template":
             return self.respond(template.workbook())
         name = review.valid(q.get("id", ""))
         root = review.folder(name)
+        if review.library.access(name).get(name,True) is None:
+            raise review.Conflict("该视频已移出资源库或正在重新审核。")
+        if path == "/api/frames":
+            review.source(name)
+            return self.respond([{"id":r["id"],"t":r["t"],"signals":r.get("signals",[])}
+                                for r in records(root/"frames.jsonl")])
         if path == "/api/video":
             return self.media(review.source(name))
         if path == "/api/frame":
@@ -166,6 +176,8 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(body, dict):
             raise ValueError("格式不正确")
         if path == "/api/review":
+            if review.library.access(review.valid(body["video"])).get(body["video"],True) is None:
+                raise review.Conflict("该视频已移出资源库或正在重新审核。")
             return self.respond(
                 review.decide(
                     body["video"],
@@ -178,7 +190,11 @@ class Handler(BaseHTTPRequestHandler):
                     "human",
                 )
             )
+        if path == "/api/scan" and getattr(self.server,"test_library",False):
+            return self.respond(local_frames.submit(body["videos"]),code=202)
         if path == "/api/run":
+            if getattr(self.server,"test_library",False):
+                return self.respond({"error":"完整提取需要连接 GPU 工作节点。"},code=403)
             return self.respond(submit(body["videos"]), code=202)
         raise FileNotFoundError("接口不存在")
 

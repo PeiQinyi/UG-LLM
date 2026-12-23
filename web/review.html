@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>人工审核 · UG-LLM</title>
+  <link rel="stylesheet" href="/review.css">
+  <script defer src="/review.js"></script>
+</head>
+<body>
+  <header><nav>
+    <a href="/#results">‹ 返回登记页</a>
+    <a href="/library">视频资源库 ↗</a>
+  </nav></header>
+  <main>
+    <div id="head">
+      <h1>人工审核</h1>
+      <div class="group" id="filters">
+        <button id="pending" aria-pressed="true">待审核</button>
+        <button id="done" aria-pressed="false">已审核</button>
+      </div>
+      <div class="picker">
+        <button id="prev" aria-label="上一组">‹</button>
+        <select id="queue" aria-label="选择审核记录"></select>
+        <button id="next" aria-label="下一组">›</button>
+      </div>
+    </div>
+    <p role="status" id="flash">正在读取审核记录…</p>
+    <section id="empty" hidden>
+      <h2 id="emptyText"></h2>
+      <a href="/">返回登记页</a>
+    </section>
+    <div id="workspace" hidden>
+      <section id="compare">
+        <div id="signals"></div>
+        <div class="players">
+          <article id="left">
+            <div class="caption"><span class="tag">A</span>已收录<span id="sourceA"></span></div>
+            <div class="movie">
+              <video id="a" preload="metadata" muted playsinline aria-label="已收录视频"></video>
+              <span id="msgA" class="placeholder">准备预览中…</span>
+              <button class="enlarge" id="enlargeA" aria-label="全屏查看 A" title="全屏查看 A">⛶</button>
+            </div>
+            <div id="fallbackA" class="fallback" hidden>
+              <label for="fileA">选择本地视频对照</label><input type="file" id="fileA" accept="video/*">
+            </div>
+          </article>
+          <article id="right">
+            <div class="caption"><span class="tag">B</span>新提交<span id="sourceB"></span></div>
+            <div class="movie">
+              <video id="b" preload="metadata" muted playsinline aria-label="新提交视频"></video>
+              <span id="msgB" class="placeholder">准备预览中…</span>
+              <button class="enlarge" id="enlargeB" aria-label="全屏查看 B" title="全屏查看 B">⛶</button>
+            </div>
+            <div id="fallbackB" class="fallback" hidden>
+              <label for="fileB">选择本地视频对照</label><input type="file" id="fileB" accept="video/*">
+            </div>
+          </article>
+        </div>
+        <div id="transport">
+          <div class="timeline">
+            <output id="now">00:00</output>
+            <input type="range" id="seek" min="0" max="1" step="0.05" value="0" aria-label="同步定位到新提交视频的时间">
+            <output id="end">00:00</output>
+          </div>
+          <div class="controls">
+            <button class="primary" id="play" disabled>▶ 同步播放</button>
+            <div class="group">
+              <button id="soundA" aria-pressed="true">听 A</button>
+              <button id="soundB" aria-pressed="false">听 B</button>
+            </div>
+            <select id="speed" aria-label="播放速度">
+              <option value="0.5">0.5 倍</option><option value="1" selected>正常速度</option>
+              <option value="1.5">1.5 倍</option><option value="2">2 倍</option>
+            </select>
+            <label class="offset">A 相对 B 偏移 <input type="number" step="0.25" id="shift" value="0"> 秒</label>
+            <button id="retry" hidden>重试预览</button>
+          </div>
+        </div>
+        <div class="strip">
+          <h2>快速对照</h2><span>上排 A · 下排 B，点击截图同步定位</span>
+        </div>
+        <div id="samples"></div>
+      </section>
+      <section id="decision">
+        <h2>审核结论</h2>
+        <p id="saved" hidden></p>
+        <button id="reopen" hidden>重新审核</button>
+        <div id="edit">
+          <div class="actions">
+            <button data-verdict="duplicate" aria-pressed="false">确认重复</button>
+            <button data-verdict="keep" aria-pressed="false">保留两条</button>
+            <button data-verdict="partial" aria-pressed="false">部分重复</button>
+            <button data-verdict="defer" aria-pressed="false">暂不处理</button>
+          </div>
+          <p id="hint">请选择结论，保存后生效。</p>
+          <div id="partial" hidden>
+            <p id="percent" aria-live="polite"></p>
+            <div id="ranges"></div>
+            <button id="addRange">＋ 添加重复区间</button>
+          </div>
+          <div class="bottom">
+            <textarea id="note" maxlength="500" aria-label="审核备注" placeholder="审核备注（选填）" rows="2"></textarea>
+            <button id="save" class="primary" disabled>保存结论</button>
+          </div>
+          <p id="problem" role="alert" hidden></p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>视频资源库 · UG-LLM</title>
+  <link rel="stylesheet" href="/library.css">
+  <script src="/library.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <nav><a href="/#results">‹ 返回登记页</a><a href="/review">对比审核 ↗</a><a id="upstream" href="http://127.0.0.1:8765/" hidden>知识审核台 ↗</a></nav>
+    <div class="title"><h1>视频资源库</h1></div>
+    <div id="summary"></div>
+  </header>
+  <section>
+    <div class="tools">
+      <input id="search" type="search" placeholder="搜索标题、编号或链接" aria-label="搜索视频">
+      <select id="filter" aria-label="筛选视频"></select>
+      <button id="refresh">刷新</button>
+      <button id="run" hidden>送入提取</button>
+    </div>
+    <p id="status" role="status">正在读取视频…</p>
+    <div id="list"></div>
+    <div id="pages" hidden><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+  </section>
+  <footer>前 30% 音画一致时提前判重。可在「已排除」中选择「精细复查」核对全片，或点「仍然入库」保留两条。<br>全片核验或人工标注的重复区间累计达到 80% 时排除。低于 720P 自动提示。</footer>
+</main>
+<dialog id="player"><div><strong id="caption"></strong><button id="close">关闭</button></div><video id="video" controls playsinline></video></dialog>
+<dialog id="pair"><h2>指定对比视频</h2><p id="selectedB"></p>
+  <label>选择已收录的视频 A <select id="reference"></select></label>
+  <p>提交后 B 将暂停提取和导出，直到完成对比审核。</p>
+  <div><button id="cancel">取消</button><button id="compare">进入对比审核</button></div>
+</dialog>
+</body>
+</html>

@@ -8,6 +8,7 @@ import re
 import sqlite3
 from .index import search
 from .io import load, records
+from . import library
 
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}")
 STATES = ("pending", "approved", "corrected", "rejected")
@@ -35,6 +36,8 @@ def folder(name):
 
 def source(name):
     path = Path("inputs") / (valid(name) + ".mp4")
+    if library.access(name).get(name, True) is None:
+        raise Conflict("视频尚未通过资源库审核或已移出有效库")
     if path.is_symlink() or not path.is_file():
         raise FileNotFoundError(f"未找到本机视频 {name}.mp4")
     return path
@@ -158,19 +161,27 @@ def bundle(name):
 
 def catalog():
     inputs = Path("inputs")
+    titles = {}
+    managed = library.access(titles=titles)
     meta = load("config/sources.json") if Path("config/sources.json").exists() else {}
     result = []
     for p in sorted(inputs.glob("*.mp4")):
+        if managed.get(p.stem,True) is None:
+            continue
         if p.is_symlink() or not p.is_file() or not ID.fullmatch(p.stem):
             continue
         root = folder(p.stem)
         run = load(root / "run.json") if (root / "run.json").exists() else {}
         ready = bool(run and not run["pending"] and (root / "candidates.jsonl").exists())
+        if p.stem in managed and ready and managed[p.stem][0] != run.get("sha256"):
+            ready = False
         counts = Counter(e["state"] for e in candidates(p.stem)) if ready else {}
         result.append(
             {
                 "id": p.stem,
-                "title": meta.get(p.stem, {}).get("title", p.stem),
+                "title": meta.get(p.stem, {}).get("title") or titles.get(p.stem,p.stem),
+                "hasFrames": bool(run and "scan" in run.get("stages",{}) and (root/"frames.jsonl").is_file()
+                                   and (p.stem not in managed or managed[p.stem][0]==run.get("sha256"))),
                 "ready": ready,
                 "counts": counts,
                 "run": run,
@@ -182,11 +193,25 @@ def catalog():
 def approved(name):
     root = folder(name)
     run = load(root / "run.json")
+    managed = library.access(name)
+    intervals = []
+    if name in managed:
+        if not managed[name] or managed[name][0]!=run["sha256"]:
+            raise Conflict("视频未通过资源库审核或提取版本不一致")
+        intervals = managed[name][1]
     if run["pending"]:
         raise Conflict("提取未完成")
     speech = {s["id"]: s for s in records(root / "asr.jsonl")}
     for e in candidates(name):
         if e["state"] not in ("approved", "corrected"):
+            continue
+        # Do not export events or linked speech overlapping a repeated span.
+        # Preserve the full timeline for frame and transcript review.
+        def repeated(item):
+            start = item.get("start",item.get("t"))
+            end = item.get("end",start)
+            return any(a<=start<b or (start<b and end>a) for a,b in intervals)
+        if intervals and (repeated(e) or any(repeated(speech[s]) for s in e["speech"] if s in speech)):
             continue
         yield {
             "id": e["id"],

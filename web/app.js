@@ -145,14 +145,18 @@ function tab(jobs) {
   else if (jobs) renderJobs();
 }
 function navigate(jobs) {
-  if (!jobs && !data) return notice("请先选择已处理的视频");
+  if (!jobs && !data) {
+    if (!id) return notice("请先在资源库添加视频");
+    const entry=catalog.find(v=>v.id===id);
+    return previewVideo(id,!!entry?.hasFrames).catch(fail);
+  }
   history.replaceState(null, "", location.pathname + location.search);
   tab(jobs);
 }
 $("jobsTab").onclick = () => navigate(true);
 $("deskTab").onclick = () => navigate(false);
 $("asrTab").onclick = $("fullText").onclick = () => {
-  if (!data) return notice("请先选择已处理的视频");
+  if (!data) return notice(id ? "尚无转写结果。语音转写需要连接提取服务器。" : "请先选择视频");
   location.hash = "asr";
 };
 $("templateTab").onclick = () => {
@@ -221,7 +225,7 @@ async function initialize(keep = false) {
   const wanted = id || new URLSearchParams(location.search).get("id");
   await loadVideo(
     catalog.find((v) => v.id === wanted)?.id || catalog.find((v) => v.ready)?.id || catalog[0]?.id || "",
-    keep,
+      keep || location.hash==="#jobs",
   );
   trackJob();
 }
@@ -730,19 +734,65 @@ $("history").onclick = async () => {
     fail(error);
   }
 };
+async function previewVideo(name, frames=false) {
+  const entry=catalog.find(v=>v.id===name);
+  if (!entry) return;
+  const endpoint=(kind)=>"/api/"+kind+"?id="+encodeURIComponent(name);
+  const rows=frames ? await api(endpoint("frames")) : [];
+  const detail=rows.length>0;
+  modal(entry.title, '<div class="clipView"><video id="sourceClip" controls playsinline preload="metadata"></video>'+
+    (detail ? '<div class="clipTools"><button class="smallbtn" id="framePrev">上一帧</button>'+
+      '<span id="frameNow"></span><button id="frameNext" class="smallbtn">下一帧</button>'+
+      '<input type="range" id="frameRange" min="0" max="'+(rows.length-1)+'" value="0" aria-label="选择关键帧">'+
+      '<button id="framePlay" class="smallbtn">从此处播放</button></div>'+
+      '<a id="rawFrame" target="_blank" rel="noopener"><img id="frameImage" alt="原始关键帧"></a>' : '')+
+      '</div>',true);
+  const clip=$("sourceClip");
+  clip.src=endpoint("video");
+  $("dialog").addEventListener("close",()=>{
+    clip.pause();clip.removeAttribute("src");clip.load();
+  },{once:true});
+  if (!detail) {
+    clip.play().catch(()=>{});
+    return;
+  }
+  const slider=$("frameRange");
+  const update=(index)=>{
+    const i=Math.max(0,Math.min(rows.length-1,index));
+    slider.value=i;
+    $("frameNow").textContent=(i+1)+" / "+rows.length+" · "+stamp(rows[i].t,true);
+    $("framePrev").disabled=i===0;
+    $("frameNext").disabled=i===rows.length-1;
+    $("rawFrame").href=$("frameImage").src=endpoint("frame")+"&f="+encodeURIComponent(rows[i].id);
+    clip.pause();clip.hidden=true;$("rawFrame").hidden=false;
+    $("framePlay").textContent="从此处播放";
+  };
+  $("framePrev").onclick=()=>update(Number(slider.value)-1);
+  $("frameNext").onclick=()=>update(Number(slider.value)+1);
+  slider.oninput=()=>update(Number(slider.value));
+  $("framePlay").onclick=()=>{
+    if(!clip.hidden) return update(Number(slider.value));
+    $("rawFrame").hidden=true;clip.hidden=false;
+    clip.currentTime=rows[Number(slider.value)].t;
+    clip.play().catch(fail);
+    $("framePlay").textContent="返回关键帧";
+  };
+  update(0);
+}
 function renderJobs() {
   const stage = data?.run.stages;
+  const allScanned = job.testing && catalog.length && catalog.every(v=>v.hasFrames||v.ready);
   const fmt = (n) => Number(n).toLocaleString("zh-CN");
   let html =
-    '<div class="jobhead"><div><h1>批量处理</h1><p id="jobText">' +
-    esc(job.phase || "选择 inputs 目录中的视频，可复用已完成阶段。") +
+    '<div class="jobhead"><div><h1>处理管线</h1><p id="jobText">' +
+    esc(job.phase || "") +
     '</p></div><button id="refresh" class="secondary">刷新列表</button><button class="primary" id="run" ' +
-    (job.running ? "disabled" : "") +
+      (job.running || !catalog.length ? "disabled" : "") +
     ">" +
-    (job.running ? "正在处理…" : "处理所选视频") +
+      (job.running ? "正在处理…" : allScanned ? "查看所选视频" : job.testing ? "提取关键帧" : "处理所选视频") +
     "</button></div>";
   html +=
-    '<div class="jobbody"><table><thead><tr><th>本机输入</th><th>提取状态</th><th>审核进度</th><th></th></tr></thead><tbody>';
+    '<div class="jobbody"><table><thead><tr><th>视频</th><th>提取状态</th><th>审核进度</th><th>操作</th></tr></thead><tbody>';
   for (const v of catalog) {
     const active = job.running && job.videos.includes(v.id);
     const counts =
@@ -754,26 +804,32 @@ function renderJobs() {
         : v.counts;
     const n = Object.values(counts).reduce((x, y) => x + y, 0);
     html +=
-      '<tr><td><label><input type="checkbox" name="videos" value="' +
+      '<tr><td>' + (job.testing && (v.hasFrames||v.ready) ? "" : '<input type="checkbox" aria-label="选择 '+esc(v.id)+'" name="videos" value="' +
       esc(v.id) +
       '" ' +
-      (v.id === id ? "checked" : "") +
-      ">" +
-      esc(v.title) +
-      "</label></td><td>" +
-      pill(active ? "运行中" : v.ready ? "已完成" : "待处理", v.ready ? "good" : "") +
+      (v.id === id || (job.testing && !catalog.find(x=>x.id===id && !x.hasFrames)) ? "checked" : "") +
+      ">") +
+      '<button class="clipTitle" data-preview="'+esc(v.id)+'">'+esc(v.title)+'</button>' +
+      (v.title!==v.id?'<small class="clipCode">'+esc(v.id)+'</small>':"") +
       "</td><td>" +
-      (n - (counts.pending || 0)) +
-      " / " +
-      n +
+      pill(active ? "运行中" : v.ready ? "已完成" : v.hasFrames ? "关键帧已就绪" : "待处理", v.ready||v.hasFrames ? "good" : "") +
       "</td><td>" +
+      (v.ready ? (n-(counts.pending||0))+" / "+n : "—") +
+      '</td><td><div class="clipActions"><button class="smallbtn" data-preview="'+esc(v.id)+'">播放</button>' +
+      (v.hasFrames ? '<button class="smallbtn" data-frames="'+esc(v.id)+'">查看关键帧 · '+(v.run?.stages?.scan?.frames||"")+'</button>' : "")+
       (v.ready ? '<button class="smallbtn" data-open="' + esc(v.id) + '">审核 →</button>' : "") +
-      "</td></tr>";
+      "</div></td></tr>";
   }
   html +=
     "</tbody></table>" +
-    (catalog.length ? "" : '<p class="empty">请将 MP4 放入项目的 inputs 目录后刷新。</p>') +
+    (catalog.length ? "" : job.testing
+      ? '<p class="empty">暂无可提取的视频。请先在<a class="smallbtn" href="http://127.0.0.1:8766/library">视频资源库 ↗</a>确认视频已入库，再点击「刷新列表」。</p>'
+      : '<p class="empty">暂无可提取的视频。请先完成视频入库，或将 MP4 放入项目的 inputs 目录后刷新。</p>') +
     "</div>";
+  if(job.testing && catalog.length) {
+    html+='<div class="facts"><a class="smallbtn" href="http://127.0.0.1:8766/library">视频资源库 ↗</a>'+
+      '<span>语音转写、文字识别和知识提取需要连接提取服务器。</span></div>';
+  }
   if (stage) {
     const a = stage.asr,
       s = stage.scan,
@@ -831,8 +887,24 @@ function renderJobs() {
       '">下载 SRT</a></div></div>';
   }
   $("jobs").innerHTML = html;
-  $("refresh").onclick = () => initialize(true).catch(fail);
+  document.querySelectorAll("[data-preview]").forEach(b=>b.onclick=()=>previewVideo(b.dataset.preview).catch(fail));
+  document.querySelectorAll("[data-frames]").forEach(b=>b.onclick=()=>previewVideo(b.dataset.frames,true).catch(fail));
+  $("refresh").onclick = async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = "正在刷新…";
+    try {
+      await initialize(true);
+      notice(catalog.length ? "已刷新，共 " + catalog.length + " 条视频" : "已刷新，暂无可提取的视频");
+    } catch (e) {
+      fail(e);
+    } finally {
+      button.disabled = false;
+      button.textContent = "刷新列表";
+    }
+  };
   $("run").onclick = async () => {
+    if(allScanned) return previewVideo(id,!!catalog.find(v=>v.id===id)?.hasFrames).catch(fail);
     const videos = Array.from(document.querySelectorAll("input[name=videos]:checked"), (i) => i.value);
     if (!videos.length) {
       notice("请选择视频");
@@ -840,8 +912,8 @@ function renderJobs() {
     }
     try {
       $("run").disabled = true;
-      await api("/api/run", { videos });
-      job = { phase: "准备同步", videos, running: true };
+      await api(job.testing?"/api/scan":"/api/run", { videos });
+      job = { testing:job.testing,phase:job.testing?"正在提取关键帧":"准备同步", videos, running: true };
       renderJobs();
       trackJob();
     } catch (e) {
@@ -855,7 +927,8 @@ function renderJobs() {
 }
 function trackJob() {
   clearTimeout(taskTimer);
-  $("jobHint").textContent = job.running ? job.phase : "本机审核";
+  $("jobHint").hidden = !job.running;
+  $("jobHint").textContent = job.running ? job.phase : "";
   if (!job.running) return;
   taskTimer = setTimeout(async () => {
     try {
@@ -905,5 +978,14 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("DOMContentLoaded", () => {
   if (location.hash.startsWith("#template")) tab(false);
-  initialize().catch(fail);
+  initialize().then(()=>{
+    if(location.hash==="#frames"){
+      const wanted=new URLSearchParams(location.search).get("id")||id;
+      const row=catalog.find(v=>v.id===wanted);
+      if(!row)return notice("该视频尚未入库或已删除。");
+      history.replaceState(null,"",location.pathname+location.search+"#jobs");
+      tab(true);
+      return previewVideo(row.id,!!row.hasFrames);
+    }
+  }).catch(fail);
 });
