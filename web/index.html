@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>UG 知识提取 · 证据审核</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/template.css" />
+    <link rel="stylesheet" href="/speech.css" />
+    <script defer src="/app.js"></script>
+    <script defer src="/template.js"></script>
+    <script defer src="/speech.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><img width="29" height="29" alt="" src="/mark.svg" />UG 知识提取</div>
+      <nav aria-label="工作台">
+        <button class="on" id="deskTab">证据审核</button>
+        <button id="asrTab">全文转写</button>
+        <button id="jobsTab">处理管线</button>
+        <button id="templateTab">采集模板</button>
+      </nav>
+      <div class="grow"></div>
+      <span class="online" id="jobHint">本机审核</span>
+      <button class="keys" id="keys" title="键盘快捷键" aria-label="键盘快捷键" data-icon="keys"></button>
+      <a class="export" id="export" href="#" download><i data-icon="down"></i>导出已审</a>
+    </header>
+    <section class="source" id="sourceBar">
+      <i data-icon="film"></i>
+      <select aria-label="当前视频" id="videoList"></select>
+      <span class="info" id="meta"></span>
+      <div class="grow"></div>
+      <div class="progress"><span id="pct"></span><progress max="1" value="0" id="progress"></progress></div>
+    </section>
+    <main id="desk">
+      <aside class="queue">
+        <div class="switch">
+          <button id="eventsTab" class="on">事件队列</button><button id="searchTab">文字找帧</button>
+        </div>
+        <div id="eventFilters">
+          <div class="filters">
+            <select aria-label="事件类型" id="kind">
+              <option value="">全部事件</option>
+              <option value="change">参数变化</option>
+              <option value="window">界面窗口</option>
+              <option value="instruction">操作讲解</option>
+              <option value="reason">条件与原因</option>
+            </select>
+            <select aria-label="审核状态" id="state">
+              <option value="">全部状态</option>
+              <option value="pending">待审核</option>
+              <option value="check">需核对</option>
+              <option value="approved">已通过</option>
+              <option value="corrected">已修正</option>
+              <option value="rejected">已驳回</option>
+            </select>
+          </div>
+          <label class="finder"
+            ><i data-icon="search"></i
+            ><input
+              type="search"
+              autocomplete="off"
+              id="filter"
+              placeholder="筛选事件或讲解"
+              aria-label="筛选事件或讲解"
+          /></label>
+        </div>
+        <form id="searchForm" hidden>
+          <div class="filters">
+            <select id="zone" aria-label="画面分区">
+              <option value="all">全部画面文字</option>
+              <option value="panel">参数面板</option>
+              <option value="title">窗口标题</option>
+              <option value="caption">硬字幕</option>
+              <option value="tree">导航树</option>
+              <option value="dialog">对话框</option>
+              <option value="ribbon">工具栏</option>
+              <option value="module">模块</option>
+              <option value="console">仿真面板</option>
+              <option value="window">其他窗口</option>
+            </select>
+          </div>
+          <label class="finder"
+            ><input
+              id="query"
+              aria-label="查找画面文字"
+              placeholder="输入画面中的文字"
+              maxlength="150"
+              required /><button type="submit" aria-label="查找" data-icon="search"></button
+          ></label>
+        </form>
+        <div class="queueMeta"><b id="count"></b><span id="order">时间顺序</span></div>
+        <div id="list"></div>
+      </aside>
+      <section id="center" class="center">
+        <div class="asrOnly audioHeader">
+          <h1>原视频</h1>
+          <div class="grow"></div>
+          <button id="fromStart"><i data-icon="replay"></i>从头播放</button>
+        </div>
+        <div class="eventBar">
+          <div class="grow">
+            <div id="crumb"></div>
+            <h1 id="headline"></h1>
+          </div>
+          <div class="step">
+            <span id="position"></span
+            ><button id="prev" aria-label="上一条" title="上一条 [K]" data-icon="prev"></button
+            ><button id="next" aria-label="下一条" title="下一条 [J]" data-icon="next"></button>
+          </div>
+        </div>
+        <div id="player">
+          <div id="stage">
+            <video id="video" preload="metadata" playsinline></video>
+            <div id="still"></div>
+            <button id="expand" aria-label="放大证据帧" title="放大原始证据" data-icon="zoom"></button>
+          </div>
+          <div class="controls">
+            <button id="play" aria-label="播放或暂停" title="播放 / 暂停 [空格]" data-icon="play"></button>
+            <span id="current">00:00.0</span>
+            <div class="track">
+              <div id="markers"></div>
+              <input aria-label="视频时间" type="range" value="0" min="0" max="1" step=".01" id="seek" />
+            </div>
+            <span id="total">00:00</span>
+            <button id="sound" aria-label="静音或取消静音" data-icon="sound"></button>
+            <select id="speed" aria-label="播放速度">
+              <option>0.5×</option>
+              <option selected>1×</option>
+              <option>1.5×</option>
+              <option>2×</option>
+            </select>
+          </div>
+        </div>
+        <section class="asrOnly currentSpeech">
+          <div class="currentHead">
+            <h2>当前讲解</h2>
+            <time id="phraseRange"></time>
+          </div>
+          <p id="phraseText"></p>
+          <div class="phraseNav">
+            <button id="prevPhrase"><i data-icon="prev"></i>上一句</button>
+            <button id="relisten"><i data-icon="replay"></i>重听本句</button>
+            <button id="nextPhrase">下一句<i data-icon="next"></i></button>
+          </div>
+        </section>
+        <div class="evidenceTitle">
+          <h2 id="evidenceTitle">画面证据</h2>
+          <button id="backToFrame" hidden>回到证据帧</button>
+          <button id="replay"><i data-icon="replay"></i>回放前后 3 秒</button>
+        </div>
+        <div id="evidence"></div>
+        <div id="evidenceNote"></div>
+      </section>
+      <aside class="review" id="right">
+        <div id="detail"></div>
+        <section id="words">
+          <div class="sectionTitle">
+            <h2 id="speechTitle">同步讲解</h2>
+            <span id="speechCount"></span>
+            <div class="asrOnly downloads">
+              <a id="asrTxt" download><i data-icon="down"></i>TXT</a>
+              <a id="asrSrt" download><i data-icon="down"></i>SRT</a>
+            </div>
+            <button id="fullText">全文</button>
+          </div>
+          <div class="asrOnly audioSearch">
+            <label class="finder"
+              ><i data-icon="search"></i
+              ><input
+                id="phraseQuery"
+                type="search"
+                aria-label="搜索全文转写"
+                autocomplete="off"
+                placeholder="在全文中查找"
+                maxlength="120"
+            /></label>
+            <span id="matchCount" role="status"></span>
+            <button id="prevMatch" aria-label="上一个匹配" data-icon="prev" disabled></button>
+            <button id="nextMatch" aria-label="下一个匹配" data-icon="next" disabled></button>
+          </div>
+          <div class="followBar">
+            <button id="followSpeech" aria-pressed="true">跟随播放</button>
+            <a id="transcript" download>下载全文</a>
+            <span id="asrPosition" class="asrOnly"></span>
+          </div>
+          <div id="speech" role="region" aria-label="按时间排列的语音转写" tabindex="0"></div>
+          <div id="caption"></div>
+        </section>
+        <section id="decision">
+          <div class="sectionTitle">
+            <h2>审核结论</h2>
+            <button id="history">记录</button>
+          </div>
+          <div id="last"></div>
+          <div id="edit" hidden>
+            <label for="correction">修正后的完整内容</label
+            ><textarea id="correction" rows="3" maxlength="2000"></textarea>
+          </div>
+          <textarea
+            id="note"
+            placeholder="添加审核备注（可选）"
+            rows="2"
+            maxlength="2000"
+            aria-label="审核备注"
+          ></textarea>
+          <div class="actions">
+            <button id="approve" class="primary"><i data-icon="tick"></i>通过</button
+            ><button id="correct">修正</button><button id="reject">驳回</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <main id="jobs" hidden></main>
+    <main id="templatePage" hidden>
+      <div class="bookHeader">
+        <div class="bookTitle">
+          <i data-icon="sheet"></i>
+          <h1>大模型数据采集模板</h1>
+          <span>v6</span>
+        </div>
+        <div class="grow"></div>
+        <div class="bookMode" role="group" aria-label="表格布局">
+          <button id="byField" aria-pressed="true">字段列表</button>
+          <button id="byRow" aria-pressed="false">原表布局</button>
+        </div>
+      </div>
+      <div id="sheetTabs" role="tablist" aria-label="工作表"></div>
+      <section id="sheetPanel" role="tabpanel">
+        <div class="sheetTools">
+          <label class="sheetSearch"
+            ><i data-icon="search"></i
+            ><input
+              id="sheetSearch"
+              type="search"
+              aria-label="搜索当前工作表"
+              placeholder="搜索字段、英文键或样例"
+              autocomplete="off"
+              maxlength="100"
+          /></label>
+          <span id="sheetCount" role="status"></span>
+          <div class="grow"></div>
+          <div id="sheetHint">只读</div>
+        </div>
+        <div id="sheetGrid" tabindex="0" role="region" aria-label="模板数据"></div>
+      </section>
+    </main>
+    <dialog id="dialog">
+      <div class="modalHeader">
+        <strong id="dialogTitle"></strong><button id="close" data-icon="close" aria-label="关闭"></button>
+      </div>
+      <div id="dialogContent"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

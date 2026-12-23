@@ -1,0 +1,4 @@
+interface:
+  display_name: "UG 视频知识提取"
+  short_description: "批处理 UG 教程，按画面文字找帧并复核参数及讲解证据"
+  default_prompt: "使用 $ug-video-extract 提取我指定的 UG 教程，给出优先复核的候选和时间戳。"

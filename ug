@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+if [ -x .cache/download-venv/bin/python ]; then
+  exec .cache/download-venv/bin/python -m ugvideo.cli "$@"
+fi
+exec python3 -m ugvideo.cli "$@"

@@ -1,0 +1,474 @@
+/* The review desk and full transcript share the player and the loaded speech rows. */
+#desk:not(.asrPage) .asrOnly,
+#desk.asrPage
+  :is(
+    .queue,
+    .eventBar,
+    .evidenceTitle,
+    #evidence,
+    #evidenceNote,
+    #expand,
+    #markers,
+    #detail,
+    #caption,
+    #decision,
+    #transcript,
+    #fullText
+  ) {
+  display: none;
+}
+#speech {
+  position: relative;
+  min-height: 0;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-color: #becbd3 transparent;
+}
+#speech:focus-visible {
+  outline: 1px solid var(--teal);
+}
+#speech .line {
+  content-visibility: visible;
+}
+#speech .line time {
+  font-variant-numeric: tabular-nums;
+}
+#speech .line.active {
+  font-weight: 500;
+  box-shadow: inset 3px 0 var(--teal);
+}
+#speech .line.active time {
+  font-weight: 600;
+  background: transparent;
+}
+#words .sectionTitle {
+  margin-bottom: 9px;
+}
+#speechCount {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+#fullText,
+#backToFrame,
+#fromStart {
+  font-size: 12px;
+  color: var(--sea);
+}
+#backToFrame {
+  margin-left: auto;
+  margin-right: 15px;
+}
+.followBar,
+.audioHeader,
+.currentHead,
+.phraseNav,
+.downloads,
+.audioSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.followBar {
+  font-size: 12px;
+  color: var(--dim);
+  margin-bottom: 9px;
+  justify-content: space-between;
+}
+#followSpeech {
+  color: var(--sea);
+  font-size: 12px;
+  gap: 6px;
+}
+#followSpeech::before {
+  content: "";
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #169488;
+}
+#followSpeech[aria-pressed="false"]::before {
+  background: #ce8428;
+}
+#followSpeech[aria-pressed="false"] {
+  color: #975506;
+}
+#backToFrame:hover,
+#fullText:hover,
+#transcript:hover,
+#followSpeech:hover,
+#fromStart:hover,
+.downloads a:hover {
+  text-decoration: underline;
+}
+#desk.asrPage {
+  height: calc(100dvh - 108px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 35vw, 610px);
+  grid-template-rows: minmax(0, 1fr);
+}
+.asrPage .center {
+  padding: 0 clamp(14px, 2.1vw, 38px) 24px;
+}
+.asrPage .audioHeader {
+  min-height: 66px;
+}
+.audioHeader h1 {
+  font-size: 18px;
+}
+.asrPage #stage {
+  max-height: calc(100dvh - 400px);
+  min-height: 155px;
+}
+.asrPage #right {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--hair);
+}
+.asrPage #words {
+  padding: 0;
+  max-height: none;
+  min-height: 0;
+  border: none;
+  overflow: hidden;
+}
+.asrPage #words .sectionTitle {
+  margin: 0;
+  padding: 0 20px;
+  min-height: 66px;
+}
+.asrPage #speechTitle {
+  font-size: 17px;
+}
+.asrPage .downloads {
+  gap: 12px;
+  margin-left: auto;
+}
+.downloads a {
+  font-size: 12px;
+  color: var(--sea);
+  gap: 4px;
+}
+.downloads svg.ic {
+  width: 15px;
+  height: 15px;
+}
+.audioSearch {
+  padding: 0 20px;
+  margin: 0 0 14px;
+  gap: 5px;
+}
+.audioSearch .finder {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.audioSearch button {
+  border-radius: 4px;
+  padding: 6px 4px;
+  color: var(--mid);
+}
+.audioSearch button:not(:disabled):hover {
+  background: var(--soft);
+}
+#matchCount {
+  font: 12px var(--mono);
+  white-space: nowrap;
+  color: var(--mid);
+  margin: 0 4px;
+}
+.asrPage .followBar {
+  padding: 0 20px 13px;
+  margin: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.asrPage #speech {
+  margin: 0;
+  padding: 6px 10px 18px;
+  max-height: none;
+}
+.asrPage #speech .line {
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 12px 11px;
+  gap: 16px;
+  border-radius: 5px;
+}
+.asrPage #speech .line time {
+  font-size: 12px;
+}
+.asrPage .line.searchFocus {
+  background: #fff8e8;
+}
+.asrPage .line mark {
+  color: #643605;
+  background: #ffdf92;
+  border-radius: 3px;
+}
+.asrPage .line.searchFocus mark {
+  background: #ffca64;
+}
+.currentSpeech {
+  background: #fff;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  margin-top: 18px;
+  padding: 16px 18px;
+}
+.currentHead {
+  justify-content: space-between;
+}
+#phraseRange {
+  font-size: 12px;
+  color: var(--mid);
+}
+#phraseText {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.7;
+  margin: 13px 0 16px;
+  overflow-wrap: anywhere;
+}
+#phraseText.gap {
+  font-size: 14px;
+  color: var(--dim);
+  font-weight: 400;
+}
+.phraseNav {
+  gap: 18px;
+  color: var(--sea);
+  font-size: 13px;
+}
+.phraseNav button {
+  gap: 3px;
+}
+.phraseNav svg.ic {
+  height: 15px;
+  width: 15px;
+}
+@media (max-width: 960px) {
+  #desk.asrPage {
+    grid-template-columns: minmax(0, 1fr) clamp(275px, 40%, 365px);
+  }
+  .asrPage #words .sectionTitle,
+  .asrPage .audioHeader {
+    min-height: 55px;
+  }
+  .asrPage #words .sectionTitle,
+  .audioSearch,
+  .asrPage .followBar {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .asrPage .controls {
+    gap: 6px;
+    padding: 0 7px;
+  }
+  .asrPage #speech {
+    padding: 5px 6px 15px;
+  }
+  .asrPage #speech .line {
+    gap: 9px;
+    font-size: 13px;
+    padding: 10px 7px;
+  }
+  .asrPage .downloads {
+    gap: 9px;
+  }
+  .asrPage .downloads svg.ic {
+    display: none;
+  }
+  .asrPage #speechTitle {
+    font-size: 15px;
+  }
+  .currentSpeech {
+    padding: 13px;
+  }
+  #phraseText {
+    font-size: 16px;
+  }
+  .phraseNav {
+    gap: 12px;
+  }
+}
+@media (min-width: 681px) and (max-width: 960px) {
+  #desk:not(.asrPage) {
+    grid-template-columns: minmax(0, 1fr) minmax(255px, 35%);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: calc(100dvh - 108px);
+  }
+  #desk:not(.asrPage) .queue {
+    position: static;
+    grid-area: 1/1/2/3;
+    display: grid;
+    grid-template-columns: 196px 1fr;
+    align-items: center;
+    border: 0;
+  }
+  #desk:not(.asrPage) .switch {
+    margin: 9px 10px;
+  }
+  #desk:not(.asrPage) .filters {
+    width: 45%;
+  }
+  #desk:not(.asrPage) .queueMeta {
+    display: none;
+  }
+  #desk:not(.asrPage) :is(#eventFilters, #searchForm) {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+    padding-left: 0;
+  }
+  #desk:not(.asrPage) .finder {
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+  }
+  #desk:not(.asrPage) #list {
+    grid-column: 1/-1;
+    display: flex;
+    overflow-x: auto;
+    min-height: 68px;
+  }
+  #desk:not(.asrPage) .entry {
+    width: 176px;
+    flex: none;
+    padding: 7px 12px;
+    border-right: 1px solid var(--hair);
+  }
+  #desk:not(.asrPage) .entry b {
+    margin: 3px 0 0;
+    font-size: 13px;
+  }
+  #desk:not(.asrPage) .entry .sub {
+    font-size: 11px;
+  }
+  #desk:not(.asrPage) #right {
+    display: flex;
+    overflow: auto;
+    border-left: 1px solid var(--hair);
+  }
+  #desk:not(.asrPage) #words {
+    min-height: 210px;
+    max-height: none;
+  }
+  #desk:not(.asrPage) .center {
+    padding: 0 12px 14px;
+  }
+  #desk:not(.asrPage) .eventBar {
+    min-height: 65px;
+  }
+  #desk:not(.asrPage) .shot .foot {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  #desk:not(.asrPage) .shot .rowmeta {
+    flex-wrap: wrap;
+    padding: 6px;
+  }
+  #desk:not(.asrPage) .controls {
+    padding: 0 6px;
+    gap: 5px;
+  }
+  #desk:not(.asrPage) #backToFrame {
+    margin-right: 3px;
+  }
+  #desk:not(.asrPage) #right > section,
+  #desk:not(.asrPage) #detail {
+    padding: 12px;
+  }
+}
+@media (min-width: 681px) and (max-width: 960px) and (max-height: 880px) {
+  #desk:not(.asrPage) #right > :is(section, #detail) {
+    padding-block: 9px;
+  }
+  #desk:not(.asrPage) .sectionTitle {
+    margin-bottom: 7px;
+  }
+  #desk:not(.asrPage) .facts {
+    margin: 4px 0;
+  }
+  #desk:not(.asrPage) .advice {
+    padding: 6px 9px;
+    margin-top: 7px;
+  }
+  #desk:not(.asrPage) #words {
+    min-height: 192px;
+  }
+  #desk:not(.asrPage) .actions {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .brand {
+    gap: 0;
+    font-size: 0;
+  }
+  .top {
+    gap: 8px;
+  }
+  nav {
+    gap: 8px;
+  }
+  nav button {
+    padding: 0 3px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 680px) {
+  #desk.asrPage {
+    height: calc(100dvh - 94px);
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .asrPage .center {
+    padding: 10px;
+    overflow: visible;
+  }
+  .asrPage #stage {
+    max-height: 32dvh;
+    min-height: 100px;
+  }
+  .asrPage .audioHeader,
+  .asrPage .currentSpeech {
+    display: none;
+  }
+  .asrPage #words .sectionTitle {
+    min-height: 39px;
+  }
+  .audioSearch {
+    margin-bottom: 8px;
+  }
+  .asrPage .followBar {
+    padding-bottom: 8px;
+  }
+  .asrPage #right {
+    border-top: 1px solid var(--hair);
+    border-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  .top {
+    padding: 0 8px;
+    gap: 3px;
+  }
+  .top .brand {
+    display: none;
+  }
+  .top .export {
+    font-size: 0;
+    gap: 0;
+    padding: 6px;
+  }
+  .top .export svg.ic {
+    display: block;
+  }
+  nav {
+    gap: 6px;
+    margin: 0;
+  }
+}

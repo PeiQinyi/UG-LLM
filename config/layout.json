@@ -1,0 +1,18 @@
+{
+  "name": "nx-light-swan-16x9",
+  "reference": [1920,1080],
+  "hz": 5,
+  "min_separation": 0.4,
+  "max_gap": 5,
+  "regions": {
+    "caption": [160, 906, 1760, 992],
+    "ribbon": [0, 27, 1918, 158],
+    "navigator": [40, 178, 360, 770],
+    "nx_header": [365, 206, 558, 230],
+    "nx_panel": [360, 205, 950, 913],
+    "nx_view": [960, 205, 1880, 900],
+    "swan_dialog": [580, 172, 1315, 877],
+    "swan_panel": [1284, 112, 1612, 386],
+    "swan_view": [50, 120, 1150, 899]
+  }
+}

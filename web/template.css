@@ -1,0 +1,449 @@
+#templatePage {
+  height: calc(100dvh - 56px);
+  display: flex;
+  flex-direction: column;
+  max-width: 1440px;
+  padding: 0 clamp(16px, 3.3vw, 48px) 24px;
+  margin: auto;
+}
+.bookHeader,
+.bookTitle,
+.bookMode,
+#sheetTabs,
+.sheetTools,
+.sheetSearch {
+  display: flex;
+  align-items: center;
+}
+.bookHeader {
+  gap: 14px;
+  padding: 26px 0 20px;
+}
+.bookTitle {
+  gap: 10px;
+}
+.bookTitle i {
+  color: var(--teal);
+}
+.bookTitle svg.ic {
+  width: 24px;
+  height: 24px;
+}
+.bookTitle h1 {
+  font-size: 21px;
+  font-weight: 650;
+}
+.bookTitle span {
+  font: 13px var(--mono);
+  color: var(--mid);
+  border: 1px solid #d0dce2;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.bookMode {
+  padding: 3px;
+  background: #e3ebef;
+  border-radius: 7px;
+}
+.bookMode button {
+  font-size: 13px;
+  color: var(--mid);
+  padding: 6px 12px;
+  border-radius: 5px;
+}
+.bookMode [aria-pressed="true"] {
+  background: white;
+  color: var(--sea);
+  font-weight: 600;
+  box-shadow: 0 1px 3px #112d421c;
+}
+#sheetTabs {
+  gap: 0;
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: thin;
+  border: 1px solid var(--hair);
+  border-radius: 10px 10px 0 0;
+  background: #fafcfd;
+}
+#sheetTabs button {
+  position: relative;
+  flex: none;
+  padding: 15px clamp(17px, 2.15vw, 36px);
+  font-size: 14px;
+  color: var(--mid);
+  border-right: 1px solid #e2e8ed;
+}
+#sheetTabs [aria-selected="true"] {
+  background: #fff;
+  color: var(--sea);
+  font-weight: 650;
+}
+#sheetTabs [aria-selected="true"]::after {
+  position: absolute;
+  content: "";
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--teal);
+}
+#sheetTabs button:hover {
+  color: var(--teal);
+  background: #edf7f5;
+}
+#sheetTabs button:focus-visible {
+  outline-offset: -3px;
+}
+#sheetPanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #fff;
+  border: 1px solid var(--hair);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  overflow: hidden;
+}
+.sheetTools {
+  gap: 15px;
+  padding: 15px 20px;
+  color: var(--dim);
+  font-size: 13px;
+  border-bottom: 1px solid var(--hair);
+}
+.sheetSearch {
+  border: 1px solid #d0dbe2;
+  border-radius: 6px;
+  min-width: 0;
+  width: min(360px, 45%);
+  padding-left: 11px;
+  gap: 8px;
+}
+.sheetSearch:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px #00796f14;
+}
+#sheetSearch {
+  width: 100%;
+  min-width: 0;
+  outline: 0;
+  border: 0;
+  padding: 8px 9px 8px 0;
+  color: var(--ink);
+  background: transparent;
+}
+#sheetCount {
+  white-space: nowrap;
+  color: var(--mid);
+  font-variant-numeric: tabular-nums;
+}
+#sheetHint {
+  font-size: 12px;
+}
+#sheetGrid {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scrollbar-color: #b1c1ca #eff3f5;
+}
+#sheetGrid:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+}
+#sheetGrid table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#sheetGrid thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+#sheetGrid :is(th, td) {
+  padding: 12px 16px;
+  line-height: 1.65;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border: 0;
+  border-bottom: 1px solid #e4ebef;
+}
+#sheetGrid thead th {
+  background: #eaf0f4;
+  color: #425c6b;
+  font-size: 13px;
+  text-align: left;
+  font-weight: 600;
+}
+#sheetGrid tbody th {
+  font-weight: 550;
+  background: white;
+  color: #1b3545;
+}
+#sheetGrid .fieldsGrid tbody tr:last-child > * {
+  border-bottom: 0;
+}
+#sheetGrid .fieldsGrid tbody tr:hover > * {
+  background: #f2faf8;
+}
+#sheetGrid .fieldsGrid tr > *:first-child {
+  text-align: center;
+  padding-left: 7px;
+  padding-right: 7px;
+}
+.colIndex {
+  width: 62px;
+}
+.colName {
+  width: 24%;
+}
+.colKey {
+  width: 23%;
+}
+.colEnum {
+  width: 16%;
+}
+.colCategory {
+  width: 24%;
+}
+.letter,
+.english {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.letter {
+  color: #748899;
+}
+.english {
+  color: #346477;
+}
+.examples {
+  color: #253d4a;
+}
+.examples div + div {
+  margin-top: 7px;
+  border-top: 1px solid var(--hair);
+  padding-top: 7px;
+}
+.missing {
+  color: #a2b0ba;
+}
+.required,
+.starred {
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 600;
+  margin-left: 4px;
+}
+.required {
+  color: #bc4828;
+}
+.starred {
+  color: #ac7210;
+}
+.enumCell summary,
+.dictInfo summary {
+  color: var(--sea);
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.enumCell summary:hover,
+.dictInfo summary:hover {
+  text-decoration: underline;
+}
+.enumCell details[open] summary {
+  margin-bottom: 9px;
+}
+.enumItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.enumItems span {
+  display: inline-block;
+  border: 1px solid #dde7ea;
+  border-radius: 4px;
+  padding: 2px 8px;
+  background: #f7fafb;
+  color: #334e5f;
+  line-height: 1.45;
+  font-size: 12px;
+  max-width: 100%;
+}
+.enumCell p,
+.dictInfo p {
+  color: var(--mid);
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 5px 0 9px;
+}
+.dictInfo {
+  padding: 10px 19px;
+  background: #f8fcfb;
+}
+.dictInfo p {
+  max-width: 900px;
+  margin-bottom: 3px;
+}
+#sheetGrid .rawGrid {
+  min-width: 100%;
+}
+#sheetGrid .rawGrid :is(th, td) {
+  padding: 11px 13px;
+  border-right: 1px solid #dae4ea;
+  vertical-align: middle;
+}
+#sheetGrid .rawGrid thead tr:first-child th,
+#sheetGrid .rawGrid tr > *:first-child {
+  background: #edf2f5;
+  color: #5d7280;
+  text-align: center;
+  font: 12px var(--mono);
+  padding: 7px 4px;
+}
+#sheetGrid .rawGrid tr > *:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+#sheetGrid .rawGrid .rawHead th:not(:first-child) {
+  background: #1d4656;
+  color: #fff;
+  border-color: #496673;
+}
+#sheetGrid .rawGrid .rawKeys th:not(:first-child) {
+  background: #ebf6f4;
+  color: var(--sea);
+  font: 12px/1.5 var(--mono);
+}
+#sheetGrid .rawGrid .required {
+  color: #ffc6af;
+}
+#sheetGrid .rawGrid .starred {
+  color: #ffdb90;
+}
+#sheetGrid .rawGrid tbody tr:nth-child(even) td {
+  background: #f7fafb;
+}
+#sheetGrid .rawGrid tbody tr:hover td {
+  background: #edf8f6;
+}
+.sheetEmpty {
+  text-align: center;
+  padding: 60px 18px;
+  color: var(--mid);
+}
+.sheetEmpty button {
+  color: var(--sea);
+  margin-left: 10px;
+  text-decoration: underline;
+}
+@media (max-width: 960px) {
+  #templatePage {
+    padding: 0 14px 14px;
+  }
+  .bookHeader {
+    padding: 18px 2px 15px;
+  }
+  .bookTitle h1 {
+    font-size: 18px;
+  }
+  #sheetTabs button {
+    padding: 13px 18px;
+  }
+  .sheetTools {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  #sheetGrid :is(th, td) {
+    padding: 11px 10px;
+  }
+  .colIndex {
+    width: 45px;
+  }
+  .colEnum {
+    width: 15%;
+  }
+  .colKey {
+    width: 25%;
+  }
+}
+@media (max-width: 680px) {
+  #templatePage {
+    height: calc(100dvh - 49px);
+    padding: 0 8px 10px;
+  }
+  .bookHeader {
+    gap: 5px;
+    padding: 14px 2px;
+  }
+  .bookTitle {
+    gap: 5px;
+  }
+  .bookTitle h1 {
+    font-size: 16px;
+  }
+  .bookTitle span {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+  .bookTitle i {
+    display: none;
+  }
+  .bookMode button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  #sheetTabs button {
+    padding: 12px 10px;
+    font-size: 13px;
+  }
+  .sheetTools {
+    padding: 10px;
+    gap: 10px;
+  }
+  .sheetSearch {
+    flex: 1;
+    width: auto;
+  }
+  .sheetTools .grow,
+  #sheetHint {
+    display: none;
+  }
+  #sheetGrid .fieldsGrid:not(.dictGrid) {
+    min-width: 590px;
+  }
+  #sheetGrid .fieldsGrid:not(.dictGrid) tr > *:nth-child(2) {
+    position: sticky;
+    left: 0;
+    border-right: 1px solid #e0e8ee;
+  }
+  .colIndex {
+    width: 34px;
+  }
+  .colCategory {
+    width: 28%;
+  }
+  #sheetGrid :is(th, td) {
+    padding: 10px 7px;
+  }
+  #sheetGrid .dictGrid .enumItems {
+    gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .bookTitle span {
+    display: none;
+  }
+  .bookTitle h1 {
+    font-size: 14px;
+  }
+  .top .export {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .top .export svg.ic {
+    display: none;
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "Qwen3-ASR-1.7B": {
+    "chat_template.json": "c44736493efd71ec96218cc626904698cdb13235",
+    "config.json": "2bc16c9d4ca08963715cfb94d879799b9adbd0e9",
+    "generation_config.json": "7382a4d347c0a865b76bb1b8277f66a5ac312854",
+    "merges.txt": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7",
+    "model-00001-of-00002.safetensors": "a4cd1f1a04d90b757dc7f7dd26254e69a013b19e80efe590a83c6a3bde8608d6",
+    "model-00002-of-00002.safetensors": "6e0b9d9e09e2e0238e7ef3cc8a484ab387e91b90f1900bedf88bc92d7929ccfc",
+    "model.safetensors.index.json": "1048a4eb4f21fef9aea06d8568a784b2b5595689",
+    "preprocessor_config.json": "8f7f07346466d5d494ec0d4969d1c3d0190eed72",
+    "tokenizer_config.json": "b93109843922a40c6654c5449d3bf95372267c66",
+    "vocab.json": "4783fe10ac3adce15ac8f358ef5462739852c569"
+  },
+  "Qwen3-ForcedAligner-0.6B": {
+    "chat_template.json": "c44736493efd71ec96218cc626904698cdb13235",
+    "config.json": "7b9883fe52d0ba896773687a7fdad38eacab062d",
+    "generation_config.json": "b0a540032cf7b6b5ba1438d04ab69b7e787d9b8e",
+    "merges.txt": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7",
+    "model.safetensors": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+    "preprocessor_config.json": "8f7f07346466d5d494ec0d4969d1c3d0190eed72",
+    "tokenizer_config.json": "3df92df83b22342e36a7b11cf9a70de2a2996bec",
+    "vocab.json": "4783fe10ac3adce15ac8f358ef5462739852c569"
+  }
+}
